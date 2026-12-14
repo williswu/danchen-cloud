@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>澹宸智算 Danchen Cloud · 企业级 GPU 裸金属算力与大模型网关</title>
+  <meta name="description" content="苏州澹宸信息科技有限公司旗下企业级 AI 算力基础设施平台，提供 A100 / RTX 4090 / RTX 3090 裸金属服务器租赁与合规企业大模型 API 网关服务。" />
+  <link rel="icon" href="assets/danchen-mark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/danchen-mark.png" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #eef1f6;
+      --ink: #10141c;
+      --muted: #525b6c;
+      --line: #dde2eb;
+      --accent: #0b5fff;
+      --accent-hover: #0049d6;
+      --accent-soft: #e9f0ff;
+      --ok: #0c7a4b;
+      --ok-soft: #e6f6ee;
+      --radius: 16px;
+      --shadow-sm: 0 2px 10px rgba(16, 20, 28, 0.04);
+      --shadow-md: 0 14px 36px rgba(16, 20, 28, 0.08);
+      --text-heading: clamp(1.65rem, 2.6vw, 2.25rem);
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: var(--text-body);
+      line-height: 1.65;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Header */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(244, 246, 249, 0.88);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--ink);
+      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 40px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.25rem, 4.8vw, 3.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      max-width: 860px;
+      margin: 0 auto 18px;
+    }
+
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1.0625rem;
+    }
+
+    /* Section Headings */
+    section {
+      padding: 44px 0;
+    }
+
+    .sec-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .sec-header h2 {
+      font-size: var(--text-heading);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .sec-header p {
+      color: var(--muted);
+      max-width: 58ch;
+      margin-top: 6px;
+    }
+
+    /* Controls Bar */
+    .market-controls {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(16, 20, 28, 0.08);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* GPU Market Grid */
+    .gpu-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .gpu-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: 2.1fr 2.4fr 1.1fr auto;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gpu-row:hover {
+      border-color: #b8c4d9;
+      box-shadow: var(--shadow-md);
+    }
+
+    .gpu-row.featured {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+    }
+
+    .gpu-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 4px;
+    }
+
+    .gpu-sub {
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .spec-item strong {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .spec-item span {
+      display: block;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .price-box {
+      text-align: right;
+    }
+
+    .price-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .price-unit {
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .stock-note {
+      font-size: var(--text-sm);
+      color: var(--ok);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* API Gateway Section */
+    .gateway-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 32px;
+      align-items: start;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feature-list {
+      list-style: none;
+      display: grid;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .feature-list li {
+      padding-left: 16px;
+      border-left: 2px solid var(--accent);
+    }
+
+    .feature-list strong {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .feature-list span {
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .code-box {
+      background: #121722;
+      color: #e6ecf5;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #242c3d;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #181f2e;
+      border-bottom: 1px solid #242c3d;
+    }
+
+    .code-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-tab {
+      border: none;
+      background: transparent;
+      color: #9aa5b8;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .code-tab[aria-selected="true"] {
+      background: #273248;
+      color: #ffffff;
+    }
+
+    .copy-btn {
+      border: 1px solid #35425c;
+      background: #1e2738;
+      color: #dbe4f3;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: #29354c;
+    }
+
+    pre {
+      padding: 18px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    /* Models Strip */
+    .model-table-wrap {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #fafbfd;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    /* SLA Grid */
+    .sla-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .sla-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sla-card h3 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .sla-card p {
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 20, 28, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(16, 20, 28, 0.22);
+      border: 1px solid var(--line);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--surface-alt);
+      color: var(--ink);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .summary-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: var(--text-sm);
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-ctrl button {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 56px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 36px 24px;
+      color: var(--muted);
+      font-size: var(--text-sm);
+    }
+
+    .foot-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .foot-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .foot-links a {
+      color: var(--muted);
+    }
+
+    .foot-links a:hover {
+      color: var(--ink);
+    }
+
+    @media (max-width: 960px) {
+      .gpu-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .price-box {
+        text-align: left;
+      }
+      .gateway-panel {
+        grid-template-columns: 1fr;
+      }
+      .sla-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav-links {
+        display: none;
+      }
+      .spec-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .hero {
+        padding: 40px 0 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .gpu-row { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <img src="assets/danchen-mark.png" alt="澹宸智算 Logo" />
+        <span>Danchen Cloud · 澹宸智算</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#gpu-market">GPU 裸金属市场</a>
+        <a href="#api-gateway">企业大模型网关</a>
+        <a href="#sla">交付与合规保障</a>
+      </nav>
+      <a class="btn btn-primary" href="#gpu-market">查看算力报价</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>企业级 GPU 裸金属算力与大模型网关</h1>
+      <p>
+        独享物理机零虚拟化损耗，覆盖千亿参数推理、微调与高并发 API 聚合调度。支持 13% 增值税专票与企业级 SLA 交付。
+      </p>
+      <a class="btn btn-primary" href="#gpu-market">立即选配裸金属节点</a>
+    </section>
+
+    <section id="gpu-market">
+      <div class="sec-header">
+        <div>
+          <h2>GPU 裸金属算力市场</h2>
+          <p>按整机物理节点交付，直通 PCIe / NVLink 互联与企业级高速 NVMe 存储，无多租户争抢。</p>
+        </div>
+      </div>
+
+      <div class="market-controls">
+        <div class="control-group">
+          <span class="control-label">卡型筛选</span>
+          <div class="segmented" role="group" aria-label="GPU 型号筛选">
+            <button class="seg-btn" data-filter="all" aria-pressed="true">全部机型</button>
+            <button class="seg-btn" data-filter="a100" aria-pressed="false">A100</button>
+            <button class="seg-btn" data-filter="4090" aria-pressed="false">RTX 4090</button>
+            <button class="seg-btn" data-filter="3090" aria-pressed="false">RTX 3090</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">计费周期</span>
+          <div class="segmented" role="group" aria-label="计费周期切换">
+            <button class="seg-btn" data-billing="month" aria-pressed="true">包月</button>
+            <button class="seg-btn" data-billing="day" aria-pressed="false">按天</button>
+            <button class="seg-btn" data-billing="hour" aria-pressed="false">按小时</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gpu-list" id="gpu-list"></div>
+      <p style="margin-top: 16px; font-size: var(--text-sm); color: var(--muted);">需要其他型号 GPU（如 H100 / H200 / RTX PRO 6000D 等）或整柜定制配置？请邮件咨询 <a href="mailto:sales@szdanchen.cn?subject=%E5%85%B6%E4%BB%96%E5%9E%8B%E5%8F%B7GPU%E7%AE%97%E5%8A%9B%E5%92%A8%E8%AF%A2">sales@szdanchen.cn</a>。</p>
+    </section>
+
+    <section id="api-gateway">
+      <div class="sec-header">
+        <div>
+          <h2>企业级大模型 API 网关</h2>
+          <p>一套 OpenAI 兼容协议接入多款合规大模型，提供企业级 Token 审计、配额隔离与高可用容灾路由。</p>
+        </div>
+      </div>
+
+      <div class="gateway-panel">
+        <div>
+          <h3>统一接口标准，开箱即用</h3>
+          <ul class="feature-list">
+            <li>
+              <strong>标准协议兼容</strong>
+              <span>兼容主流 SDK 与客户端，无需改动现有业务代码，替换 Base URL 与 Key 即可切换。</span>
+            </li>
+            <li>
+              <strong>智能限流与故障自动切换</strong>
+              <span>多上游通道毫秒级健康检查与自动重试，保障企业生产环境高可用。</span>
+            </li>
+            <li>
+              <strong>部门级配额与账单审计</strong>
+              <span>按项目组分配独立令牌与额度上限，完整记录调用消耗与响应延迟，支持对公结算。</span>
+            </li>
+            <li>
+              <strong>支持私有化与混合云部署</strong>
+              <span>可搭配上方裸金属 GPU 节点部署本地开源权重（vLLM / SGLang），公私模型统一调度。</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-box">
+          <div class="code-head">
+            <div class="code-tabs" role="tablist" aria-label="API 示例语言">
+              <button class="code-tab" data-lang="curl" aria-selected="true">cURL</button>
+              <button class="code-tab" data-lang="python" aria-selected="false">Python</button>
+              <button class="code-tab" data-lang="node" aria-selected="false">Node.js</button>
+            </div>
+            <button class="copy-btn" id="copy-code-btn">复制代码</button>
+          </div>
+          <pre><code id="api-code-block"></code></pre>
+        </div>
+      </div>
+
+      <div class="model-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>模型系列</th>
+              <th>适用场景</th>
+              <th>上下文窗口</th>
+              <th>计费方式</th>
+              <th>节点状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>DeepSeek-R1 / DeepSeek-V3</strong></td>
+              <td>深度推理、代码生成、复杂逻辑分析</td>
+              <td>64K - 128K</td>
+              <td>按百万 Token 计费 / 包机独享</td>
+              <td><span class="status-pill">在线可用</span></td>
+            </tr>
+            <tr>
+              <td><strong>Qwen-Max / Qwen-2.5-72B</strong></td>
+              <td>通用中文理解、企业知识库检索问答</td>
+              <td>32K - 128K</td>
+              <td>按百万 Token 计费 / 私有化部署</td>
+              <td><span class="status-pill">在线可用</span></td>
+            </tr>
+            <tr>
+              <td><strong>GLM-4-Plus / Doubao-Pro</strong></td>
+              <td>长文档处理、多模态工具调用与客服</td>
+              <td>128K</td>
+              <td>按百万 Token 计费</td>
+              <td><span class="status-pill">在线可用</span></td>
+            </tr>
+            <tr>
+              <td><strong>企业私有微调模型托管</strong></td>
+              <td>医疗、法律、制造等专有行业模型推理</td>
+              <td>按硬件定制</td>
+              <td>裸金属整机月租 + 运维托管</td>
+              <td><span class="status-pill">支持定制</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sla">
+      <div class="sec-header">
+        <div>
+          <h2>交付与合规保障</h2>
+          <p>面向企业研发团队与科研机构的真实可用硬件与合规商业交付体系。</p>
+        </div>
+      </div>
+
+      <div class="sla-grid">
+        <div class="sla-card">
+          <h3>物理独享 · 零虚拟化损耗</h3>
+          <p>整台服务器硬件独占交付，完整释放多卡显存带宽与 NVMe IOPS，数据盘独立加密，租期结束支持彻底擦除。</p>
+        </div>
+        <div class="sla-card">
+          <h3>高等级 T3+ 机房 · 7×24 运维</h3>
+          <p>部署于高等级数据中心，双路市电冗余与 BGP 多线接入；提供硬件故障备件快速替换与系统重装支持。</p>
+        </div>
+        <div class="sla-card">
+          <h3>对公签约 · 13% 增值税专票</h3>
+          <p>由苏州澹宸信息科技有限公司正规签约，支持企业对公转账、月度算力消耗清单核对与开具 13% 增值税专用发票。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-inner">
+      <div>
+        <strong style="color: var(--ink);">苏州澹宸信息科技有限公司 · Danchen Cloud</strong>
+        <p style="margin-top: 6px;">江苏省苏州市昆山市张浦镇南港望江路187、189号 · 商务咨询：<a href="mailto:sales@szdanchen.cn">sales@szdanchen.cn</a></p>
+        <p style="margin-top: 4px;">© 2025–2026 苏州澹宸信息科技有限公司. All rights reserved.</p>
+      </div>
+      <div class="foot-links">
+        <a href="#gpu-market">GPU 算力市场</a>
+        <a href="#api-gateway">API 网关</a>
+        <a href="https://szdanchen.cn" target="_blank" rel="noopener">公司主站</a>
+        <a href="mailto:sales@szdanchen.cn">商务咨询</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Rental Inquiry Modal -->
+  <div class="modal-backdrop" id="inquiry-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">申请裸金属节点锁价 / 租用</h3>
+        <button class="close-btn" id="close-modal-btn" aria-label="关闭弹窗">×</button>
+      </div>
+      <div class="qty-row">
+        <span>需求节点数量（台）</span>
+        <div class="qty-ctrl">
+          <button type="button" id="qty-minus">-</button>
+          <span id="qty-value">1</span>
+          <button type="button" id="qty-plus">+</button>
+        </div>
+      </div>
+      <div class="summary-box" id="inquiry-summary"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="copy-inquiry-btn">复制配置单并联系商务</button>
+        <a class="btn btn-secondary" id="mailto-inquiry-btn" href="mailto:sales@szdanchen.cn">发送邮件至 sales@szdanchen.cn</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GPU_NODES = [
+      {
+        id: 'a100-8x',
+        family: 'a100',
+        featured: true,
+        name: '8× NVIDIA A100 80G SXM4',
+        sub: '大模型训练、微调与高吞吐推理 · 640GB HBM2e',
+        cpu: '2× AMD EPYC 7763',
+        ram: '1024GB DDR4',
+        storage: '15.36T NVMe',
+        storageNote: 'NVLink 高速卡间互联',
+        prices: { month: 48000, day: 1850, hour: 88 }
+      },
+      {
+        id: '4090-8x',
+        family: '4090',
+        featured: false,
+        name: '8× NVIDIA RTX 4090 24G',
+        sub: '视觉生成、轻量微调与高性能推理 · 192GB 显存',
+        cpu: '2× Xeon Gold 6338',
+        ram: '512GB DDR4',
+        storage: '7.68T NVMe',
+        storageNote: '企业级高速本地存储',
+        prices: { month: 14800, day: 580, hour: 28 }
+      },
+      {
+        id: '3090-8x',
+        family: '3090',
+        featured: false,
+        name: '8× NVIDIA RTX 3090 24G',
+        sub: '高性价比开发测试、推理与模型实验 · 192GB 显存',
+        cpu: '2× Xeon Gold 6248R',
+        ram: '384GB DDR4',
+        storage: '3.84T NVMe',
+        storageNote: '企业级高速本地存储',
+        prices: { month: 8800, day: 350, hour: 17 }
+      }
+    ];
+
+    const BILLING_LABELS = {
+      month: { unit: '/ 月（含税）', text: '包月' },
+      day: { unit: '/ 天（含税）', text: '按天' },
+      hour: { unit: '/ 小时（含税）', text: '按小时' }
+    };
+
+    let currentFilter = 'all';
+    let currentBilling = 'month';
+    let selectedNode = null;
+    let selectedQty = 1;
+
+    const gpuListEl = document.getElementById('gpu-list');
+
+    function formatCurrency(val) {
+      return '¥' + val.toLocaleString('zh-CN');
+    }
+
+    function renderGpuList() {
+      const items = GPU_NODES.filter(n => currentFilter === 'all' || n.family === currentFilter);
+      const billingInfo = BILLING_LABELS[currentBilling];
+
+      gpuListEl.innerHTML = items.map(node => `
+        <article class="gpu-row ${node.featured ? 'featured' : ''}">
+          <div>
+            <div class="gpu-title">${node.name}</div>
+            <div class="gpu-sub">${node.sub}</div>
+          </div>
+          <div class="spec-grid">
+            <div class="spec-item">
+              <strong>${node.cpu}</strong>
+              <span>${node.ram}</span>
+            </div>
+            <div class="spec-item">
+              <strong>${node.storage}</strong>
+              <span>${node.storageNote}</span>
+            </div>
+            <div class="spec-item">
+              <strong>整机物理独占</strong>
+              <span>零虚拟化损耗</span>
+            </div>
+          </div>
+          <div class="price-box">
+            <div class="price-val">${formatCurrency(node.prices[currentBilling])}</div>
+            <div class="price-unit">${billingInfo.unit}</div>
+          </div>
+          <div>
+            <button class="btn btn-primary" data-rent="${node.id}">申请租用</button>
+          </div>
+        </article>
+      `).join('');
+
+      document.querySelectorAll('[data-rent]').forEach(btn => {
+        btn.addEventListener('click', () => openInquiryModal(btn.getAttribute('data-rent')));
+      });
+    }
+
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        renderGpuList();
+      });
+    });
+
+    document.querySelectorAll('[data-billing]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentBilling = btn.getAttribute('data-billing');
+        document.querySelectorAll('[data-billing]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        renderGpuList();
+      });
+    });
+
+    // API Code Switcher
+    const CODE_SAMPLES = {
+      curl: `curl https://cloud.szdanchen.cn/v1/chat/completions \\
+  -H "Authorization: Bearer $DANCHEN_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "deepseek-r1",
+    "messages": [
+      {"role": "user", "content": "请总结以下生产日志中的异常指标"}
+    ]
+  }'`,
+      python: `from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://cloud.szdanchen.cn/v1",
+    api_key="sk-danchen-your-key"
+)
+
+resp = client.chat.completions.create(
+    model="deepseek-r1",
+    messages=[{"role": "user", "content": "生成本周算力利用率分析"}]
+)
+print(resp.choices[0].message.content)`,
+      node: `import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "https://cloud.szdanchen.cn/v1",
+  apiKey: process.env.DANCHEN_API_KEY,
+});
+
+const resp = await client.chat.completions.create({
+  model: "qwen-max",
+  messages: [{ role: "user", content: "输出设备巡检报告摘要" }],
+});
+console.log(resp.choices[0].message.content);`
+    };
+
+    let currentLang = 'curl';
+    const codeBlock = document.getElementById('api-code-block');
+    const copyCodeBtn = document.getElementById('copy-code-btn');
+
+    function renderCode() {
+      codeBlock.textContent = CODE_SAMPLES[currentLang];
+    }
+
+    document.querySelectorAll('[data-lang]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentLang = tab.getAttribute('data-lang');
+        document.querySelectorAll('[data-lang]').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+        renderCode();
+      });
+    });
+
+    copyCodeBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(CODE_SAMPLES[currentLang]);
+        copyCodeBtn.textContent = '已复制';
+        setTimeout(() => { copyCodeBtn.textContent = '复制代码'; }, 1600);
+      } catch {
+        copyCodeBtn.textContent = '请手动复制';
+      }
+    });
+
+    // Inquiry Modal
+    const modalBackdrop = document.getElementById('inquiry-modal');
+    const summaryEl = document.getElementById('inquiry-summary');
+    const qtyValEl = document.getElementById('qty-value');
+    const copyInquiryBtn = document.getElementById('copy-inquiry-btn');
+    const mailtoInquiryBtn = document.getElementById('mailto-inquiry-btn');
+
+    function updateModalSummary() {
+      if (!selectedNode) return;
+      const unitPrice = selectedNode.prices[currentBilling];
+      const total = unitPrice * selectedQty;
+      const billing = BILLING_LABELS[currentBilling];
+      const text = [
+        `【Danchen Cloud 裸金属租用询价单】`,
+        `机型：${selectedNode.name}`,
+        `配置：${selectedNode.cpu} / ${selectedNode.ram} / ${selectedNode.storage}`,
+        `计费周期：${billing.text}（单台 ${formatCurrency(unitPrice)} ${billing.unit}）`,
+        `需求数量：${selectedQty} 台`,
+        `预估总计：${formatCurrency(total)} ${billing.unit}`
+      ].join('\n');
+
+      qtyValEl.textContent = String(selectedQty);
+      summaryEl.textContent = text;
+      mailtoInquiryBtn.href = `mailto:sales@szdanchen.cn?subject=${encodeURIComponent('GPU裸金属租用咨询 - ' + selectedNode.name)}&body=${encodeURIComponent(text)}`;
+    }
+
+    function openInquiryModal(nodeId) {
+      selectedNode = GPU_NODES.find(n => n.id === nodeId);
+      selectedQty = 1;
+      updateModalSummary();
+      modalBackdrop.classList.add('open');
+    }
+
+    function closeInquiryModal() {
+      modalBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('close-modal-btn').addEventListener('click', closeInquiryModal);
+    modalBackdrop.addEventListener('click', e => {
+      if (e.target === modalBackdrop) closeInquiryModal();
+    });
+    document.getElementById('qty-minus').addEventListener('click', () => {
+      if (selectedQty > 1) { selectedQty--; updateModalSummary(); }
+    });
+    document.getElementById('qty-plus').addEventListener('click', () => {
+      if (selectedQty < 16) { selectedQty++; updateModalSummary(); }
+    });
+    copyInquiryBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(summaryEl.textContent);
+        copyInquiryBtn.textContent = '已复制配置单';
+        setTimeout(() => { copyInquiryBtn.textContent = '复制配置单并联系商务'; }, 1800);
+      } catch {
+        copyInquiryBtn.textContent = '请手动复制上方配置';
+      }
+    });
+
+    renderGpuList();
+    renderCode();
+  </script>
+</body>
+</html>
